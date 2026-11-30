@@ -82,6 +82,7 @@ class PostOffice(
             if (!edge || bay(x, y) > 7) b.scr(x, y, rgb(0xfff0c0), if (y in 138..151) .32f else .16f)
         }
         b.cover(skyShows, outShows) { props(b) }
+        if (e.festive) dressed(b)
         // The room darkens with the hour; the lamp takes over.
         if (dim > 0f) {
             for (y in 0 until 214) for (x in 0 until 170) if (!inWindow(x, y)) b.mul(x, y, rgb(0x3a3050), dim)
@@ -215,7 +216,7 @@ class PostOffice(
         // a glass with whatever the season puts in it
         b.vol(wx + 40, wy + wh - 8, 6, 11, { _, _ -> true }, { u, _ -> if (u == 1) .95 else .45 }, R.glass, rgb(0x2a4048))
         when {
-            e.has(Look.NEWYEAR) -> Props.spruce(b, wx + 38, wy + wh - 24, 16)
+            e.festive || e.has(Look.NEWYEAR) -> Props.spruce(b, wx + 38, wy + wh - 24, 16)
             e.has(Look.LILAC) -> for (k in 0 until 14) b.p(wx + 41 + (hash(k, 5) * 6).toInt(), wy + wh - 20 + (hash(k, 6) * 9).toInt(), if (k % 3 == 0) rgb(0x6a4a7a) else rgb(0xb494bc))
             e.has(Look.MUSHROOMS) || e.season == Season.AUTUMN -> {
                 b.line(wx + 43, wy + wh - 8, wx + 46, wy + wh - 20, rgb(0x5a3a1e))
@@ -386,10 +387,74 @@ class PostOffice(
             b.vol(x, y, w, h, { _, _ -> true }, { u, v -> .7 - u.toDouble() / w * .3 - v * .05 }, R.paper, rgb(0x3a2a1a))
             b.line(x + w / 2, y, x + w / 2, y + h, rgb(0x7a4a2a)); b.line(x, y + h / 2, x + w, y + h / 2, rgb(0x7a4a2a))
         }
-        if (e.has(Look.NEWYEAR)) for (x in 0 until 170) {
+        if (e.has(Look.NEWYEAR) && !e.festive) for (x in 0 until 170) {
             val y = 6 + (sin(x * .12) * 3).roundToInt()
             b.p(x, y, rgb(0x3c6c44))
             if (x % 9 == 0) b.disc(x, y + 2, 1, intArrayOf(rgb(0xd83a3a), rgb(0xe8bf58), rgb(0x4a7aca))[(x / 9) % 3])
+        }
+    }
+
+    /**
+     * December in the post office: a fir garland with baubles over the window, paper snowflakes cut out and stuck on
+     * the glass, and a string of lights along the top of the pigeonholes (they twinkle in [anim]).
+     */
+    private fun dressed(b: Buf) {
+        // paper snowflakes on the panes, under the garland
+        for ((sx, sy, r) in listOf(Triple(wx + 11, wy + 22, 4), Triple(wx + ww - 12, wy + 30, 3), Triple(wx + 19, wy + 46, 3))) {
+            val c = rgb(0xfbf8ee)
+            for (d in -r..r) { b.p(sx + d, sy, c); b.p(sx, sy + d, c) }
+            for (d in -(r - 1)..(r - 1)) { b.p(sx + d, sy + d, c); b.p(sx + d, sy - d, c) }
+            b.p(sx, sy, rgb(0xd8d0c0))
+            for ((u, v) in listOf(r to 0, -r to 0, 0 to r, 0 to -r)) { b.p(sx + u + v.coerceIn(-1, 1), sy + v + u.coerceIn(-1, 1), c) }
+        }
+        // the garland sags in three swags over the curtains
+        val x0 = wx - 7
+        val x1 = wx + ww + 7
+        val swag = (x1 - x0) / 3.0
+        fun sag(x: Int) = wy + (sin(((x - x0) % swag) / swag * PI) * 4).roundToInt()
+        for (x in x0..x1) {
+            val y = sag(x)
+            for (j in -2..2) {
+                val k = hash(x, j + 7)
+                if (k < .2 && kotlin.math.abs(j) == 2) continue
+                b.p(x, y + j, when {
+                    k > .7 -> rgb(0x5a8a4a)
+                    k > .3 -> rgb(0x3c6c44)
+                    else -> rgb(0x24442c)
+                })
+            }
+        }
+        for (i in 0..3) {
+            val x = (x0 + i * swag).roundToInt()
+            // a red bow where the swags meet
+            b.r(x - 2, wy - 3, 2, 2, rgb(0xc83a30)); b.r(x + 1, wy - 3, 2, 2, rgb(0xc83a30)); b.p(x, wy - 2, rgb(0x8a1a1a))
+            b.p(x - 1, wy - 1, rgb(0xc83a30)); b.p(x + 1, wy - 1, rgb(0xc83a30)); b.p(x - 1, wy, rgb(0x8a1a1a)); b.p(x + 1, wy, rgb(0x8a1a1a))
+        }
+        for (i in 0 until 3) {
+            // a bauble hanging from the lowest point of each swag
+            val x = (x0 + (i + .5) * swag).roundToInt()
+            val y = sag(x) + 3
+            b.p(x, y, rgb(0xc8b070))
+            b.ball(x, y + 3, 2, arrayOf(R.apple, R.gold, R.blue)[i], rgb(0x2a1a10))
+        }
+        // the wire of the lights over the pigeonholes
+        for (x in 118 until 170) b.p(x, light(x), rgb(0x2a3a2a))
+    }
+
+    /** Where the string of lights hangs over the pigeonholes. */
+    private fun light(x: Int) = 27 + (kotlin.math.abs(sin((x - 118) / 26.0 * PI)) * 7).roundToInt()
+
+    private fun twinkle(b: Buf, t: Int) {
+        val colours = intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff), rgb(0x70e070))
+        var k = 0
+        for (x in 120 until 170 step 5) {
+            val on = Art.still || (t / 6 + k) % 3 != 0
+            val c = colours[k % colours.size]
+            val y = light(x) + 1
+            b.r(x, y, 2, 2, if (on) c else rgb(0x4a3a2a))
+            if (on) b.p(x, y, rgb(0xfff8e0), .6f)
+            if (on && dim > .3f) b.glow(x, y, 5, c, .35f, 2)
+            k++
         }
     }
 
@@ -544,6 +609,7 @@ class PostOffice(
             b.glow(70, 64, 18, rgb(0xfff0b0), (.05 + .03 * sin(t * .6)).toFloat(), 3)
         }
         purrHearts(b, t)
+        if (e.festive) twinkle(b, t)
         if (calendar >= 0 && tearing) fallingSheet(b, calendar)
     }
 }

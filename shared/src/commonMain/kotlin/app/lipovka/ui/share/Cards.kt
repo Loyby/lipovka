@@ -67,7 +67,7 @@ object Cards {
         val story = app.lipovka.ui.album.story(ctx, home, st)
         val sub = listOfNotNull(story?.second?.takeIf { it.isNotEmpty() }, got?.let { ctx.getString(R.string.stamp_got, Words.date(ctx, it.day)) }).joinToString(" · ")
             .ifEmpty { ctx.getString(R.string.share_stamp_sub) }
-        return Card(st.name(home.ru), sub, quote = story?.first, picture = app.lipovka.ui.art.StampArt.draw(st.family, st.bg, st.value))
+        return Card(st.name(home.ru), sub, quote = story?.first, picture = app.lipovka.ui.art.StampArt.draw(st.family, st.bg, st.value, key = st.key))
     }
 
     /** A gift from a neighbour, held up large, with who gave it and when. */
@@ -75,7 +75,7 @@ object Cards {
         val item = home.content.items[o.key] ?: return null
         val from = home.resident(o.from)?.name?.invoke(home.ru) ?: home.content.beat(o.from.removePrefix("arc:"))?.from?.invoke(home.ru) ?: ""
         return Card(item.name(home.ru), ctx.getString(R.string.from_whom, from, Words.date(ctx, o.day)),
-            quote = ctx.getString(R.string.share_gift_line, from), picture = app.lipovka.ui.art.ItemArt.single(item.family, item.variant))
+            quote = ctx.getString(R.string.share_gift_line, from), picture = app.lipovka.ui.art.ItemArt.single(item.family, item.variant, item.key))
     }
 
     /** One letter: who it is from and to, its lines, and the gate where it was read. */
@@ -87,6 +87,12 @@ object Cards {
         val house = World.house(who?.house ?: "") ?: World.house("vetrovy")!!
         val sub = if (to != null) "${t.from} → $to" else t.from
         val quote = if (home.ru) "«${t.news}»" else "“${t.news}”"
+        // Ded Moroz's advent letter: a holiday card with the day's stamp, and the whole letter on it
+        if (m.src.startsWith("arc:advent:")) {
+            val st = home.content.stamps[m.stamp]
+            return Card(ctx.getString(R.string.share_moroz_title), "${t.from} · ${Words.date(ctx, m.day)}", quote = t.news, festive = true,
+                picture = st?.let { app.lipovka.ui.art.StampArt.draw(it.family, it.bg, it.value, key = it.key) })
+        }
         // a letter from outside the village (the district office, a stranger) has no gate to show: the desk it was read at
         if (who == null) return Card(ctx.getString(R.string.share_letter_title), sub, quote = quote, art = "letter")
         return Card(ctx.getString(R.string.share_letter_title), sub, quote = quote, scene = GateScene(home.env, house, who, home.dog), rows = GATE_ROWS)

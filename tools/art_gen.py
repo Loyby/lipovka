@@ -176,6 +176,17 @@ HOUSE_WINTER = (
     "thick white snow lying on every roof, snow caps on the chimney, fences, signs and props, little icicles; the "
     "every window pane stays flat pure cyan (#00FFFF)."
 )
+# December in the village: the winter sheets again, dressed for New Year (map/<house>_ny). Only the sheets with the
+# houses that are dressed up (MapScene.FESTIVE); the others stay plain winter.
+HOUSE_FESTIVE = (
+    "The second attached picture is a sprite sheet from this game in winter. Redraw exactly the same sheet: the same "
+    "buildings in the same cells and order, same size, same pixel scale, same snow and the same magenta background, "
+    "but dressed for New Year: a string of small coloured lights (red, yellow, blue, green dots) hanging along the "
+    "edge of each roof, a round fir wreath with a red bow on each front door, and a little decorated fir tree beside "
+    "the porch where there is room. Keep every building recognisably the same; every window pane stays flat pure "
+    "cyan (#00FFFF). "
+)
+FESTIVE_SHEETS = ["map1", "map2", "map4"]
 
 
 GATE = {
@@ -252,6 +263,8 @@ def stamp_pictures():
     """Every family and background the stamps use, with the English name of the first stamp that has them."""
     seen = {}
     for f in sorted(STAMP_DIR.glob("*.tsv")):
+        if f.name == "advent.tsv":
+            continue  # the advent stamps each have their own picture (ADVENT_STAMPS)
         rows = f.read_text(encoding="utf-8").splitlines()
         head = rows[0].split("	")
         for r in rows[1:]:
@@ -268,6 +281,60 @@ DOG_TEXT = (
     "side view, mid-step, tail curled up."
 )
 DOG_WINTER = "a little snow on his back and ears, otherwise the same dog in the same poses."
+
+
+# Ded Moroz's advent (assets/content/advent.tsv): a picture of its own for each day's stamp, the gifts, and the
+# garland that dresses his letters.
+ADVENT_STAMPS = [
+    "a little window of an advent calendar opening onto a starry winter night with a big snowflake",
+    "a carved wooden Russian terem (fairy-tale log mansion) with a red roof under snow at night, a post horn sign over its door",
+    "a troika sleigh with three horses racing along a snowy road under a pale blue sky",
+    "a snowy fir forest at dusk, frost glittering in the air",
+    "a frosted window pane covered in white fern-and-feather frost patterns on blue",
+    "a pair of red knitted woollen socks with white snowflake pattern, on deep red",
+    "a globe with many little white envelopes flying around it, on deep blue",
+    "a birthday pie with a candle and a little bunch of flowers, on pale cream",
+    "a burbot fish peeking out of an old grey felt boot (valenok) under river ice at night",
+    "a lit white candle on a window sill, a snowy village beyond, warm dusk",
+    "a silver star with a little quill pen and a letter, on violet (the Snow Maiden's handwriting)",
+    "a steaming copper pot of hot honey sbiten with cinnamon and cloves beside it, on deep red",
+    "a white envelope with no address, only a question mark, on pale cream",
+    "Ded Moroz's carved juniper staff topped with a silver star, against green fir branches",
+    "an old clock face showing almost midnight with a fir branch, on warm gold",
+    "a little radio set with an aerial sending waves into a night sky full of stars",
+    "a cosy village house at dusk with lit windows and footprints of children leading to the door",
+    "a carved wooden toy horse painted red and gold, on deep red",
+    "a golden bell with a red ribbon and a fir sprig, on warm gold",
+    "a fluffy grey cat asleep on a sack of letters, on violet",
+    "an old railway lantern glowing yellow in a dark snowy night",
+    "a low winter sun rising over a white field, rays of gold",
+    "a wise snowy owl on a fir branch under a starry night sky",
+    "a printed Russian gingerbread (pryanik) with a terem pressed into it, on warm gold",
+    "a heavy red sleigh piled with bulging sacks of presents, on deep red",
+    "a New Year greeting card with a fir tree, on deep green",
+    "a pair of patterned mittens with fir trees and snowflakes, on violet",
+    "a postal troika with a bell under the shaft-bow galloping across snow under a clear sky",
+    "a decorated New Year fir tree with coloured baubles and a red star, seen through a window at night",
+    "a telegram form with a red stripe flying through the snowy air, on deep red",
+    "New Year fireworks bursting over a snowy village and a clock tower at midnight",
+]
+ADVENT_ITEMS = [
+    ("adv_socks", "a pair of thick red hand-knitted woollen socks with a white snowflake band"),
+    ("adv_candle", "a tall white candle with a small flame in a brass holder, a sprig of fir at its foot"),
+    ("adv_sbiten", "a small linen pouch of sbiten spices tied with string, cinnamon sticks and cloves peeking out"),
+    ("adv_horse", "a carved wooden toy horse painted red with gold and green folk patterns, on a little stand"),
+    ("adv_lantern", "an old black iron railway lantern with a glowing yellow glass and a wire handle"),
+    ("adv_gingerbread", "a rectangular printed Russian gingerbread (pryanik) with a little terem pressed into it, golden brown with white icing lines"),
+    ("adv_mittens", "a pair of knitted mittens, red with white fir trees on one and white snowflakes on the other"),
+    ("adv_card", "a New Year postcard showing Ded Moroz's snowy carved terem with a red roof and a starry sky"),
+]
+DECO_TEXT = (
+    "Two festive New Year decorations for the paper of a letter, drawn flat like a frieze, seen straight from the front. "
+    "Cell 1 (the whole top row): a long horizontal garland of fir branches running the full width of the cell, "
+    "about 120 art-pixels wide and 18 tall, hung with small red and gold baubles, little pine cones and a red ribbon "
+    "bow in the middle. Cell 2 (the whole bottom row): a small fir sprig with a golden bell and a red ribbon, about "
+    "36 art-pixels wide and 14 tall, centred."
+)
 
 
 def chunks(xs, n):
@@ -299,6 +366,11 @@ def sheets():
         out[f"map{i}"] = (STYLE + SHEET.format(cols=cols, rows=rows) + body, [STYLE_REF], names, cols, rows)
         out[f"map{i}w"] = (STYLE + SHEET.format(cols=cols, rows=rows) + WINTER.format(what="buildings", how=HOUSE_WINTER) + body,
                            [STYLE_REF, SRC / f"map{i}.png"], [n + "_w" for n in names], cols, rows)
+    for sheet in FESTIVE_SHEETS:
+        prompt, refs, names, cols, rows = out[sheet + "w"]
+        out[sheet + "ny"] = (STYLE + SHEET.format(cols=cols, rows=rows) + HOUSE_FESTIVE + HOUSE_TEXT.split("Cells, left")[0]
+                             + "Cells, left" + prompt.split("Cells, left", 1)[1],
+                             [STYLE_REF, SRC / f"{sheet}w.png"], [n.removesuffix("_w") + "_ny" for n in names], cols, rows)
     for i, group in enumerate(chunks(list(GATE), 4), 1):
         cols, rows = 2, 2
         body = GATE_TEXT + listing([GATE[k] for k in group])
@@ -333,6 +405,19 @@ def sheets():
     out["icons4"] = (STYLE + SHEET.format(cols=2, rows=1) + ICON_TEXT + listing([
         "the universal 'settings' icon: a chunky cog wheel with eight square teeth and a round hole in the middle, dark brown iron with a warm highlight",
         "the same settings cog drawn in light cream for dark backgrounds"]), [STYLE_REF], ["icons/settings", "icons/settings_light"], 2, 1)
+    for i, group in enumerate(chunks(list(enumerate(ADVENT_STAMPS, 1)), 16), 1):
+        body = STAMP_TEXT + listing([t for _, t in group])
+        refs = [STYLE_REF]
+        if i > 1 and (SRC / "advent1.png").exists():
+            # the first sheet shows how they must look: plain square pictures, no paper border, no perforation
+            refs.append(SRC / "advent1.png")
+            body = ("The second attached picture is the first sheet of this same stamp series: match it exactly, plain "
+                    "square pictures edge to edge with only a thin dark outline, absolutely NO white or cream paper border "
+                    "and NO zigzag perforated edges around them. ") + body
+        out[f"advent{i}"] = (STYLE + SHEET.format(cols=4, rows=4) + body, refs, [f"stamps/adv_{d:02d}" for d, _ in group], 4, 4)
+    out["advent_items"] = (STYLE + SHEET.format(cols=4, rows=2) + ITEM_TEXT + listing([t for _, t in ADVENT_ITEMS]),
+                           [STYLE_REF], [f"items/{k}" for k, _ in ADVENT_ITEMS], 4, 2)
+    out["advent_deco"] = (STYLE + SHEET.format(cols=1, rows=2) + DECO_TEXT, [STYLE_REF], ["deco/advent_top", "deco/advent_bottom"], 1, 2)
     cols, rows = 2, 1
     out["dog"] = (STYLE + SHEET.format(cols=cols, rows=rows) + DOG_TEXT, [STYLE_REF], ["people/dog", "people/dog_walk"], cols, rows)
     out["dogw"] = (STYLE + SHEET.format(cols=cols, rows=rows) + WINTER.format(what="dog", how=DOG_WINTER) + DOG_TEXT,

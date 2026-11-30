@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** A gift as the room shows it. */
-data class Gift(val family: String, val variant: String)
+data class Gift(val family: String, val variant: String, val key: String = "")
 
 /**
  * The postman's attic room above the post office. Gifts from the village find their places: jars and
@@ -185,7 +185,7 @@ class RoomScene(private val e: Env, private val gifts: List<Gift>, private val d
         b.r(12, 138, 2, 28, rgb(0xc8952e)); b.r(13, 138, 1, 28, rgb(0xfbe4a0))
         b.vol(0, 124, 26, 16, { u, v -> kotlin.math.abs(u - 12.5) <= 5 + v * .55 }, { u, v -> .6 - (u - 12) / 30.0 - v * .02 }, R.lampG, rgb(0x08140c))
         b.r(1, 139, 24, 1, if (night) rgb(0xfff0b0) else rgb(0xa8bca0))
-        if (e.has(Look.NEWYEAR)) { Props.spruce(b, 52, 104, 18); for (k in 0 until 5) b.p(56 + (hash(k, 9) * 8).toInt(), 108 + (hash(9, k) * 10).toInt(), intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[k % 3]) }
+        if (e.festive || e.has(Look.NEWYEAR)) { Props.spruce(b, 52, 104, 18); for (k in 0 until 5) b.p(56 + (hash(k, 9) * 8).toInt(), 108 + (hash(9, k) * 10).toInt(), intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[k % 3]) }
     }
 
     private fun placeGifts(b: Buf) {
@@ -194,16 +194,16 @@ class RoomScene(private val e: Env, private val gifts: List<Gift>, private val d
         var line = 0
         for (g in gifts) {
             when (ItemArt.slot(g.family)) {
-                ItemArt.Slot.SHELF -> if (shelf < shelfSpots.size) { val (x, y) = shelfSpots[shelf++]; ItemArt.draw(b, g.family, g.variant, x, y + 2) }
+                ItemArt.Slot.SHELF -> if (shelf < shelfSpots.size) { val (x, y) = shelfSpots[shelf++]; ItemArt.draw(b, g.family, g.variant, x, y + 2, g.key) }
                 ItemArt.Slot.WALL -> if (wall < wallSpots.size) {
                     val (x, y) = wallSpots[wall++]
-                    ItemArt.draw(b, g.family, g.variant, x, y)
+                    ItemArt.draw(b, g.family, g.variant, x, y, g.key)
                     b.ball(x, y - ItemArt.H + 3, 1, R.red)
                 }
                 ItemArt.Slot.LINE -> if (line < lineSpots.size) {
                     val x = lineSpots[line++]
                     val y = (92 + sin((x - 86) / 84.0 * PI) * 6).roundToInt()
-                    ItemArt.draw(b, g.family, g.variant, x, y + ItemArt.H)
+                    ItemArt.draw(b, g.family, g.variant, x, y + ItemArt.H, g.key)
                     b.r(x - 1, y - 1, 3, 2, rgb(0x8e5a34))
                 }
             }

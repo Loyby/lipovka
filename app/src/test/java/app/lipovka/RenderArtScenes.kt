@@ -63,6 +63,11 @@ class RenderArtScenes {
             save("evening-out-$name", frame(EveningScene(e, lit = false)))
             save("map-$name", frame(MapScene(e, k % 6, MapRound(postman = World.house("lebedev")!!.at, pending = setOf("mill", "apiary"), walking = true), true)), 3)
         }
+        // a grandmother and the postman at her gate, for the Play feature graphic (tools/play.py)
+        for (who in listOf("nina", "agafya")) for (name in listOf("winter-day-frost", "autumn-day-clear")) {
+            val r = content.resident(who)!!
+            save("feature-$who-$name", frame(GateScene(envs.toMap().getValue(name), World.house(r.house)!!, r, true)), 2)
+        }
         val e = envs.first().second
         for (r in content.residents) save("who-${r.id}", frame(GateScene(e, World.house(r.house)!!, r, false)), 2)
     }
@@ -89,7 +94,7 @@ class RenderArtScenes {
         val st = Buf(cols * 36, ((stamps.size + cols - 1) / cols) * 42)
         st.r(0, 0, st.w, st.h, 0xFF1B2B22.toInt())
         stamps.forEachIndexed { i, s ->
-            val b = StampArt.draw(s.family, s.bg, s.value)
+            val b = StampArt.draw(s.family, s.bg, s.value, key = s.key)
             for (y in 0 until b.h) for (x in 0 until b.w) if (b.get(x, y) ushr 24 != 0) st.p((i % cols) * 36 + 1 + x, (i / cols) * 42 + 1 + y, b.get(x, y))
         }
         save("stamps", st, 2)

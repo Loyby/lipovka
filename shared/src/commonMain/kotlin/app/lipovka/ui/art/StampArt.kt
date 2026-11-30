@@ -27,9 +27,10 @@ object StampArt {
         else -> R.morning
     }
 
-    fun draw(family: String, bgName: String, value: Int, empty: Boolean = false): Buf {
+    /** [key]: a stamp with a picture all its own (the advent's) is drawn from it, not from its family's. */
+    fun draw(family: String, bgName: String, value: Int, empty: Boolean = false, key: String = ""): Buf {
         // the picture drawn from the art sheets, when there is one; the stamp is then as fine as it is
-        val drawn = if (empty) null else Sprites.get("stamps/${family}_$bgName")
+        val drawn = if (empty) null else key.takeIf { it.isNotEmpty() }?.let { Sprites.get("stamps/$it") } ?: Sprites.get("stamps/${family}_$bgName")
         val b = Buf(W, H, drawn?.scale ?: 1)
         b.r(0, 0, W, H, if (empty) rgb(0xd9c290) else rgb(0xfbf3dc))
         if (drawn != null) {

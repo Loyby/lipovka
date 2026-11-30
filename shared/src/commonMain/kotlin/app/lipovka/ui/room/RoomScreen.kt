@@ -39,7 +39,7 @@ import app.lipovka.ui.theme.T
 fun RoomScreen(home: Home) {
     val ctx = LocalContext.current
     val owned = home.s.items.values.sortedByDescending { it.day }
-    val gifts = owned.mapNotNull { home.content.items[it.key] }.map { Gift(it.family, it.variant) }
+    val gifts = owned.mapNotNull { home.content.items[it.key] }.map { Gift(it.family, it.variant, it.key) }
     val scene = remember(home.env, gifts, home.dog) { RoomScene(home.env, gifts, home.dog) }
     Column(Modifier.fillMaxSize().background(C.paper).verticalScroll(rememberScrollState())) {
         PixelView(scene, Modifier.fillMaxWidth())
@@ -54,7 +54,7 @@ fun RoomScreen(home: Home) {
                 val from = home.resident(o.from)?.name?.invoke(home.ru)
                     ?: home.content.beat(o.from.removePrefix("arc:"))?.from?.invoke(home.ru) ?: ""
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BufImage(ItemArt.single(item.family, item.variant), scale = 2.dp)
+                    BufImage(ItemArt.single(item.family, item.variant, item.key), scale = 2.dp)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(item.name(home.ru), style = T.Body)

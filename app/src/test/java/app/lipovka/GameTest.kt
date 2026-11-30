@@ -21,7 +21,8 @@ class GameTest {
         val dir = listOf(File("src/main/assets/content"), File("app/src/main/assets/content")).first { it.exists() }
         fun all(sub: String) = File(dir, sub).listFiles().orEmpty().filter { it.name.endsWith(".tsv") }.sortedBy { it.name }.map { it.readText() }
         fun opt(name: String) = File(dir, name).takeIf { it.exists() }?.readText().orEmpty()
-        Content.parse(File(dir, "residents.tsv").readText(), all("arcs"), all("items"), all("stamps"), opt("templates.tsv"), opt("fillers.tsv"), opt("events.tsv"))
+        Content.parse(File(dir, "residents.tsv").readText(), all("arcs"), all("items"), all("stamps"), opt("templates.tsv"), opt("fillers.tsv"), opt("events.tsv"),
+            advent = opt("advent.tsv"))
     }
     private val zone = ZoneId.of("Europe/Moscow")
 
@@ -54,6 +55,36 @@ class GameTest {
         assertTrue("beats", content.beats.size > 500)
         for (b in content.beats) if (b.to != "me") assertTrue("${b.key} to ${b.to}", content.resident(b.to) != null)
         for (r in content.residents) assertTrue("house of ${r.id}", World.house(r.house) != null)
+    }
+
+    @Test fun advent() {
+        assertEquals((1..31).toList(), content.advent.map { it.n })
+        for (b in content.advent) assertEquals(b.key, content.beat(b.key)?.key)
+        assertTrue("advent is no story", "advent" !in content.arcs)
+        val game = Game(content)
+        val s = GameState(start = LocalDate.of(2026, 11, 20).toEpochDay())
+        fun desk() = s.mail.filter { it.src.startsWith("arc:advent:") }
+        fun morning(d: LocalDate) = game.morning(s, d, d.atTime(7, 0).atZone(zone).toInstant().toEpochMilli())
+        morning(LocalDate.of(2026, 11, 30))
+        assertEquals(0, desk().size)
+        morning(LocalDate.of(2026, 12, 1))
+        assertEquals(listOf("arc:advent:1"), desk().map { it.src })
+        assertEquals(St.DESK, desk().single().state)
+        // the 2nd and 3rd missed: both are made up on the 4th, each dated its own day
+        morning(LocalDate.of(2026, 12, 4))
+        assertEquals((1..4).map { "arc:advent:$it" }, desk().map { it.src }.sorted())
+        assertEquals(LocalDate.of(2026, 12, 2).toEpochDay(), desk().first { it.src == "arc:advent:2" }.day)
+        val day = LocalDate.of(2026, 12, 4).toEpochDay()
+        for (m in desk()) game.open(s, m.id, day)
+        assertTrue("advent stamps", s.stamps.keys.containsAll(listOf("adv_01", "adv_04")))
+        assertTrue("story untouched", "advent" !in s.arcs)
+        morning(LocalDate.of(2026, 12, 31))
+        assertEquals(31, desk().size)
+        morning(LocalDate.of(2027, 1, 1))
+        assertEquals(31, desk().size)
+        // next December, all over again
+        morning(LocalDate.of(2027, 12, 1))
+        assertEquals(32, desk().size)
     }
 
     @Test fun easter() {

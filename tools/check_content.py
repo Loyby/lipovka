@@ -40,7 +40,7 @@ STAMP_FAMILIES = set("""house mill ship boat train plane bird crane owl swallow 
 apple bee horse cow goat cat dog snowflake star moon sun rain rainbow lighthouse bridge kettle letter telegram radio
 book lake mountain globe rocket fireworks sled lantern bell clock heart anchor violin camera""".split())
 STAMP_BG = set("sky dusk night red green blue gold cream violet sea".split())
-SERIES = set("lipovka zarechye station ozerki kordon gorodok seasons holidays far post radio".split())
+SERIES = set("lipovka zarechye station ozerki kordon gorodok seasons holidays advent far post radio".split())
 LOOKS = set("""fair newyear maslenitsa kupala haymaking harvest cranes firstsnow icebreak fishing railway apples
 mushrooms school lilac swallows frost berries none""".split())
 BUILTIN = {f"d{i}" for i in range(1, 6)} | {f"km{k}" for k in (10, 25, 50, 100, 250, 500, 1000, 2000, 3000)} | {"dog"}
@@ -177,6 +177,30 @@ def main():
         ns = sorted(int(r["n"]) for _, r in rows if r["n"].isdigit())
         if ns != list(range(1, len(ns) + 1)):
             bad(arc, f"beats must be numbered 1..{len(ns)}, got {ns}")
+
+    # Ded Moroz's advent: one letter to the postman for every day of December, numbered by the day.
+    if (C / "advent.tsv").exists():
+        days = []
+        for where, r in read(C / "advent.tsv", ARC_COLS):
+            if r["arc"] != "advent" or r["to"] != "me" or r["months"] != "12" or r["gap"] != "0":
+                bad(where, "advent rows are arc advent, to me, months 12, gap 0")
+            if r["on"] != f"12-{int(r['n']):02d}" if r["n"].isdigit() else True:
+                bad(where, f"advent letter {r['n']} must come on 12-{r['n']:0>2}")
+            if r["needs"] or r["reply"] or r["sets"]:
+                bad(where, "advent letters need nothing, set nothing and have no reply")
+            if r["kind"] not in KINDS:
+                bad(where, f"unknown kind {r['kind']}")
+            for k, table, used in (("gift", items, used_items), ("stamp", stamps, used_stamps)):
+                if r[k]:
+                    used.add(r[k])
+                    if r[k] not in table:
+                        bad(where, f"unknown {k} {r[k]}")
+            text_ok(where, r, "from", 40)
+            text_ok(where, r, "brief", 80)
+            text_ok(where, r, "news", 700)
+            days.append(r["n"])
+        if days != [str(d) for d in range(1, 32)]:
+            bad("advent.tsv", "needs letters 1..31 in order")
 
     if (C / "templates.tsv").exists():
         for where, r in read(C / "templates.tsv", TPL_COLS):

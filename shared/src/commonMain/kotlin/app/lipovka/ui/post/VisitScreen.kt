@@ -99,7 +99,7 @@ fun Gate(home: Home, m: Mail, total: Int = 1, preview: Boolean = false, onDone: 
                 val gift = home.content.items[m.gift]
                 if (gift != null) Panel(fill = C.paper2) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BufImage(ItemArt.single(gift.family, gift.variant), scale = 3.dp)
+                        BufImage(ItemArt.single(gift.family, gift.variant, gift.key), scale = 3.dp)
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(gift.name(home.ru), style = T.Body)
@@ -109,7 +109,7 @@ fun Gate(home: Home, m: Mail, total: Int = 1, preview: Boolean = false, onDone: 
                 }
                 val stamp = home.content.stamps[m.stamp]
                 if (stamp != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                    BufImage(StampArt.draw(stamp.family, stamp.bg, stamp.value), scale = 2.dp)
+                    BufImage(StampArt.draw(stamp.family, stamp.bg, stamp.value, key = stamp.key), scale = 2.dp)
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(stamp.name(home.ru), style = T.Body)

@@ -30,6 +30,7 @@
     <string name="next_district">%1$s откроется через %2$s км</string>
     <string name="all_open">Все дороги открыты.</string>
     <string name="add_steps">+1000 шагов</string>
+    <string name="open_districts">Открыть все районы</string>
     <string name="steps_permission">Разрешите считать шаги, иначе сумка не сдвинется.</string>
     <string name="allow">Разрешить</string>
     <string name="no_sensor">В этом телефоне нет шагомера. Почта подождёт.</string>
@@ -304,6 +305,7 @@
     <string name="share_month_title">Месяц на маршруте</string>
     <string name="share_all_title">Моя служба в Липовке</string>
     <string name="share_letter_title">Письмо из Липовки</string>
+    <string name="share_moroz_title">Письмо от Деда Мороза</string>
     <string name="share_stamps">марок</string>
     <string name="share_tagline">уютная деревня, где ваши шаги носят почту</string>
     <string name="share_text">Почта в Липовке: уютная деревня, где настоящие шаги разносят письма. %1$s</string>

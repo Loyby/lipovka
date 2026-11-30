@@ -46,6 +46,7 @@ import app.lipovka.ui.theme.T
 
 private val SERIES = listOf(
     "lipovka" to Tx("Липовка", "Lipovka"), "seasons" to Tx("Времена года", "Seasons"), "holidays" to Tx("Праздники", "Holidays"),
+    "advent" to Tx("Почта Деда Мороза", "Ded Moroz's post"),
     "post" to Tx("Почта", "The post"), "radio" to Tx("Радио", "Radio"), "far" to Tx("Дальние страны", "Far away"),
     "zarechye" to Tx("Заречье", "Zarechye"), "station" to Tx("Разъезд", "The halt"), "ozerki" to Tx("Озёрки", "Ozyorki"),
     "kordon" to Tx("Сосновый кордон", "Pine Cordon"), "gorodok" to Tx("Городок", "Gorodok"),
@@ -112,7 +113,7 @@ fun AlbumScreen(home: Home) {
         Dialog(onDismissRequest = { open = null }) {
             Column(Modifier.fillMaxWidth().pixelBox(C.paper).clickable { open = null }.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BufImage(StampArt.draw(st.family, st.bg, st.value), scale = 4.dp)
+                BufImage(StampArt.draw(st.family, st.bg, st.value, key = st.key), scale = 4.dp)
                 Text(st.name(home.ru), style = T.Heading)
                 val story = remember(st.key, home.ru) { story(ctx, home, st) }
                 story?.let { Text(it.first, style = T.Body, modifier = Modifier.fillMaxWidth()) }
@@ -141,14 +142,14 @@ fun AlbumScreen(home: Home) {
             Column(Modifier.fillMaxWidth().pixelBox(C.paper2).padding(10.dp)) {
                 Row { Text(title(home.ru), style = T.Heading, modifier = Modifier.weight(1f)); Text("$n / ${list.size}", style = T.Small) }
                 Spacer(Modifier.height(8.dp))
-                // collected first, then the empty frames
-                val sorted = list.sortedBy { if (it.key in have) 0 else 1 }
+                // collected first, then the empty frames; the advent is a sheet of days, each stamp in its own place
+                val sorted = if (key == "advent") list else list.sortedBy { if (it.key in have) 0 else 1 }
                 for (row in sorted.chunked(4)) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                         for (st in row) {
                             val got = st.key in have
                             Box(Modifier.clickable(enabled = got) { open = st }) {
-                                BufImage(StampArt.draw(st.family, st.bg, st.value, empty = !got), scale = 2.dp)
+                                BufImage(StampArt.draw(st.family, st.bg, st.value, empty = !got, key = st.key), scale = 2.dp)
                             }
                         }
                         repeat(4 - row.size) { Spacer(Modifier.width(68.dp)) }

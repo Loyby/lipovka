@@ -6,6 +6,61 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.36] - 2026-11-30
+
+### Added
+- Ded Moroz's advent calendar: every day of December a letter from Veliky Ustyug waits on the post office desk, 31 in all, each with a stamp of its own and some with a parcel. A missed day comes the next morning.
+- The village dresses up from December to the Old New Year: garlands and lights in the post office, wreaths and lights on houses on the map.
+- Ded Moroz's letters can be shared as a holiday card.
+
+<!-- tg
+Адвент-календарь Деда Мороза: каждый день декабря на столе почты ждёт письмо из Великого Устюга, тридцать одно до Нового года. К каждому марка из новой серии, в некоторые дни посылки. Пропустили день — письмо придёт утром.
+Весь декабрь деревня нарядная: гирлянды и огоньки на почте, венки и огоньки на домах.
+Письмом Деда Мороза можно поделиться новогодней открыткой.
+-->
+
+## [1.0.35] - 2026-11-25
+
+### Changed
+- The list of letters in the bag stays as you left it: opened once, it is still open next time, so there is no unfolding it every day.
+- "Take more" is set further away from "show", with the shelf hint between them, so a tap meant for the list no longer takes an extra letter.
+
+<!-- tg
+Список писем в сумке теперь запоминается: раскрыли один раз — он остаётся раскрытым, не нужно каждый раз нажимать «показать».
+Кнопка «Взять ещё» стоит дальше от «показать», так что лишнее письмо случайно не возьмётся.
+-->
+
+## [1.0.34] - 2026-11-25
+
+### Fixed
+- The evening diary no longer closes the keyboard after the first letter: the line can be written straight through.
+
+<!-- tg
+Исправлено: в вечернем дневнике клавиатура больше не закрывается после первой буквы и экран не прыгает — строчку можно писать сразу целиком.
+-->
+
+## [1.0.33] - 2026-11-24
+
+### Fixed
+- On the map the trees by the shop and the club no longer grow out of their roofs.
+- No more blue caps on the fence posts at the gate: the little jars drying there read as caps, so they are gone.
+
+<!-- tg
+Исправлено: на карте деревья у магазина и клуба больше не растут из крыш.
+У калиток с кольев забора пропали синие «колпаки» — это были банки, но на банки не походили.
+-->
+
+## [1.0.32] - 2026-11-24
+
+### Fixed
+- A long name on a share card, like the brass key's, now fits on the card instead of running off its edge.
+- At night only the windows light up on the map and at the gates: the light-blue frames and carving on the Lastochkins' house, the boat shed and Sorokina's house no longer glow yellow with them.
+
+<!-- tg
+Исправлено: длинное название на открытке (как у латунного ключа) теперь помещается целиком.
+Ночью на карте и у калитки светятся только окна: голубые наличники и резьба у Ласточкиных, лодочного сарая и Сорокиной больше не горят жёлтым.
+-->
+
 ## [1.0.31] - 2026-11-24
 
 ### Added

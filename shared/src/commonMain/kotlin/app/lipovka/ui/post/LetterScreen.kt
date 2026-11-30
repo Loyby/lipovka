@@ -29,6 +29,13 @@ import app.lipovka.ui.R
 import app.lipovka.data.St
 import app.lipovka.ui.Home
 import app.lipovka.ui.Words
+import app.lipovka.ui.art.Buf
+import app.lipovka.ui.art.Sprites
+import app.lipovka.ui.art.blit
+import app.lipovka.ui.art.toImage
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.layout.ContentScale
 import app.lipovka.ui.art.ItemArt
 import app.lipovka.ui.art.StampArt
 import app.lipovka.ui.components.BufImage
@@ -51,28 +58,44 @@ fun LetterScreen(home: Home, id: Long, onDone: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.bg).clickable(remember { MutableInteractionSource() }, null) {}) {
         TopBar(stringResource(R.string.letter_for_you), onDone, dark = true)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.fillMaxWidth().pixelBox(C.light).padding(horizontal = 18.dp, vertical = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Eyebrow(stringResource(R.string.letter_date, Words.date(ctx, m.day)), Modifier.weight(1f))
-                    app.lipovka.ui.share.ShareLetter(home, m)
+            // Ded Moroz's advent letters come dressed for the holiday: a red card, a fir garland over the paper
+            // and a sprig with a bell under the signature.
+            val advent = m.src.startsWith("arc:advent:")
+            Column(if (advent) Modifier.fillMaxWidth().pixelBox(C.red).padding(5.dp) else Modifier.fillMaxWidth()) {
+                if (advent) Deco("deco/advent_top", Modifier.fillMaxWidth().padding(bottom = 3.dp))
+                Column(Modifier.fillMaxWidth().pixelBox(C.light).padding(horizontal = 18.dp, vertical = 16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Eyebrow(stringResource(R.string.letter_date, Words.date(ctx, m.day)), Modifier.weight(1f))
+                        app.lipovka.ui.share.ShareLetter(home, m)
+                    }
+                    Text(t.from, style = T.Heading.copy(color = if (advent) C.redDeep else C.blue))
+                    Spacer(Modifier.width(1.dp))
+                    Text(t.news, style = T.Letter, modifier = Modifier.padding(top = 10.dp))
+                    if (advent) Deco("deco/advent_bottom", Modifier.padding(top = 12.dp).align(Alignment.CenterHorizontally).width(120.dp))
                 }
-                Text(t.from, style = T.Heading.copy(color = C.blue))
-                Spacer(Modifier.width(1.dp))
-                Text(t.news, style = T.Letter, modifier = Modifier.padding(top = 10.dp))
             }
             val gift = home.content.items[m.gift]
             if (gift != null) Row(Modifier.pixelBox(C.paper2).padding(10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                BufImage(ItemArt.single(gift.family, gift.variant), scale = 3.dp)
+                BufImage(ItemArt.single(gift.family, gift.variant, gift.key), scale = 3.dp)
                 Spacer(Modifier.width(10.dp))
                 Column { Text(gift.name(home.ru), style = T.Body); Text(stringResource(R.string.gift_to_room), style = T.Small) }
             }
             val stamp = home.content.stamps[m.stamp]
             if (stamp != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                BufImage(StampArt.draw(stamp.family, stamp.bg, stamp.value), scale = 2.dp)
+                BufImage(StampArt.draw(stamp.family, stamp.bg, stamp.value, key = stamp.key), scale = 2.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(stamp.name(home.ru), style = T.Body.copy(color = C.light))
             }
             if (m.state == St.DESK) PixelButton(stringResource(R.string.letter_put), { c.write { post.open(m.id) } }, Modifier.fillMaxWidth())
         }
     }
+}
+
+/** A drawn decoration from the art sheets, scaled to the width it is given; nothing if it isn't drawn. */
+@Composable
+private fun Deco(name: String, modifier: Modifier) {
+    val image = remember(name) {
+        Sprites.get(name)?.let { sp -> Buf(sp.lw, sp.lh, sp.scale).also { it.blit(sp, sp.lw / 2, sp.lh) }.toImage() }
+    } ?: return
+    Image(image, null, modifier, contentScale = ContentScale.FillWidth, filterQuality = FilterQuality.None)
 }

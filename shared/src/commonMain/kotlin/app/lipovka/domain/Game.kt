@@ -374,8 +374,25 @@ class Game(val content: Content) {
             if (b.to == "me") advanceArc(s, added, today)
         }
 
+        advent(s, date)
         fillBag(s, date)
         return true
+    }
+
+    /**
+     * Ded Moroz's advent: in December his letter for each day up to today lies on the desk, once a year. A day the
+     * phone missed (no morning sorted then) is made up the next morning, like a window opened late.
+     */
+    fun advent(s: GameState, date: LocalDate) {
+        if (date.monthValue != 12 || content.advent.isEmpty()) return
+        val first = LocalDate.of(date.year, 12, 1).toEpochDay()
+        val had = s.mail.filter { it.day >= first && it.src.startsWith("arc:advent:") }.map { it.src }.toSet()
+        for (b in content.advent) {
+            val day = Cal.resolve(b.on, date.year) ?: continue
+            if (day.isAfter(date) || "arc:${b.key}" in had) continue
+            s.add(Mail(src = "arc:${b.key}", kind = b.kind.name, to = "me", day = day.toEpochDay(), state = St.DESK,
+                priority = 4, gift = b.gift, stamp = b.stamp))
+        }
     }
 
     /**

@@ -46,8 +46,8 @@ object ItemArt {
     }
 
     /** Draws one item with its bottom centre at (cx, by). */
-    fun draw(b: Buf, family: String, variant: String, cx: Int, by: Int) {
-        sprite(family, variant)?.let { b.blit(it, cx, by); return }
+    fun draw(b: Buf, family: String, variant: String, cx: Int, by: Int, key: String = "") {
+        sprite(family, variant, key)?.let { b.blit(it, cx, by); return }
         val x = cx - W / 2
         val y = by - H
         val ink = R.INK
@@ -175,14 +175,15 @@ object ItemArt {
     }
 
     /** An item alone, for lists. */
-    fun single(family: String, variant: String): Buf {
-        val s = sprite(family, variant)
+    fun single(family: String, variant: String, key: String = ""): Buf {
+        val s = sprite(family, variant, key)
         val w = maxOf(W, s?.lw ?: 0) + 2
         val h = maxOf(H, s?.lh ?: 0) + 2
-        return Buf(w, h, s?.scale ?: 1).also { draw(it, family, variant, w / 2, h - 1) }
+        return Buf(w, h, s?.scale ?: 1).also { draw(it, family, variant, w / 2, h - 1, key) }
     }
 
-    /** The drawn gift from the art sheets, if there is one. */
-    private fun sprite(family: String, variant: String) = Sprites.get("items/${family}_$variant")
+    /** The drawn gift from the art sheets, if there is one: its own picture ([key], the advent's), else its family's. */
+    private fun sprite(family: String, variant: String, key: String = "") =
+        key.takeIf { it.isNotEmpty() }?.let { Sprites.get("items/$it") } ?: Sprites.get("items/${family}_$variant")
 
 }

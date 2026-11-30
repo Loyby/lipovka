@@ -162,7 +162,7 @@ fun ResidentSheet(home: Home, house: String, onClose: () -> Unit) {
                 for (o in gifts) {
                     val it = home.content.items[o.key] ?: continue
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BufImage(ItemArt.single(it.family, it.variant), scale = 2.dp)
+                        BufImage(ItemArt.single(it.family, it.variant, it.key), scale = 2.dp)
                         Spacer(Modifier.width(8.dp))
                         Text(it.name(home.ru), style = T.Body, modifier = Modifier.weight(1f))
                         Text(Words.date(ctx, o.day), style = T.Small)

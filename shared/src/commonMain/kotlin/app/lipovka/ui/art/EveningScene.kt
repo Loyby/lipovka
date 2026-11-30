@@ -76,7 +76,7 @@ class EveningScene(private val e: Env, private val lit: Boolean = true) : Scene(
         b.line(140, 124, 156, 108, rgb(0x141c34)); b.line(141, 124, 157, 108, rgb(0x2c3c64)); b.p(140, 125, rgb(0xc8952e))
         Props.jar(b, 78, 108, R.jam, rgb(0xe8bf58))
         b.line(84, 104, 88, 96, rgb(0xc4c0b8))
-        if (e.has(Look.NEWYEAR)) for (k in 0 until 6) b.ball(150 + (k % 3) * 6, 136 + (k / 3) * 5, 2, if (k % 2 == 0) R.apple else R.gold)
+        if (e.festive || e.has(Look.NEWYEAR)) for (k in 0 until 6) b.ball(150 + (k % 3) * 6, 136 + (k / 3) * 5, 2, if (k % 2 == 0) R.apple else R.gold)
         else if (e.has(Look.MASLENITSA)) b.vol(130, 134, 24, 8, ell(12.0, 4.0, 12.0, 4.0), { _, v -> .7 - v * .08 }, R.honey, rgb(0x5a3006))
         if (lit) {
             b.glow(21, 84, 140, rgb(0xffc060), .42f, 7)

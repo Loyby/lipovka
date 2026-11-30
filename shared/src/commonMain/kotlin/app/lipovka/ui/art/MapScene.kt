@@ -73,6 +73,9 @@ class MapScene(private val e: Env, private val open: Int, private val round: Map
         else -> R.grass
     }
 
+    /** The houses dressed for New Year in December (their snowy drawings with lights and wreaths, map/<id>_ny). */
+    private val FESTIVE = setOf("post", "club", "shop", "kuznetsovy", "ryabininy", "lebedev", "sokolovy")
+
     /** Window panes of the drawn buildings, lit once the evening has been laid over the map. */
     private val panes = ArrayList<Long>()
 
@@ -84,7 +87,8 @@ class MapScene(private val e: Env, private val open: Int, private val round: Map
      * ends at its door and the postman stops in front of it rather than on it; false when there's no drawing.
      */
     private fun drawn(b: Buf, id: String, cx: Int, cy: Int): Boolean {
-        val s = (if (winter) Sprites.get("map/${id}_w") else null) ?: Sprites.get("map/$id") ?: return false
+        val s = (if (winter && e.festive && id in FESTIVE) Sprites.get("map/${id}_ny") else null)
+            ?: (if (winter) Sprites.get("map/${id}_w") else null) ?: Sprites.get("map/$id") ?: return false
         val by = cy - 1
         for (j in 0 until 3) for (i in 0 until s.lw) b.mul(cx - s.lw / 2 + 3 + i, by - 1 + j, rgb(0x4a4a3a), .4f - j * .1f)
         b.blit(s, cx, by) { x, y -> panes.add(x.toLong() shl 32 or y.toLong()) }
@@ -510,14 +514,17 @@ class MapScene(private val e: Env, private val open: Int, private val round: Map
             hut(b, sx, sy, 30, R.thatch, rgb(0xf2ece0), e.phase.lamps && e.month !in listOf(6, 7, 8))
             b.r(130, 404, 3, 8, rgb(0x7c4e30)); b.r(129, 403, 5, 2, rgb(0x4a2c1a)); b.disc(131, 408, 1, rgb(0xe8bf58))
         }
-        for ((x, y, k) in listOf(Triple(60, 540, 1), Triple(160, 530, 2), Triple(14, 500, 3), Triple(90, 444, 4), Triple(160, 480, 5), Triple(56, 452, 6)))
+        for ((x, y, k) in listOf(Triple(86, 528, 1), Triple(166, 532, 2), Triple(14, 500, 3), Triple(90, 444, 4), Triple(160, 480, 5), Triple(56, 452, 6)))
             Props.leafy(b, x, y, 5 + k % 2, e.leaves, if (k % 2 == 0) rgb(0xd83a2a) else null)
         for ((x, y) in listOf(166 to 420, 8 to 590, 150 to 600)) Props.birch(b, x, y, 18, e.leaves, alt = x > 100)
     }
 
     private fun events(b: Buf) {
         if (e.has(Look.NEWYEAR)) {
-            Props.spruce(b, 112, 524, 22, snow = winter)
+            // the club's tree; Props.spruce draws down from its top, so the star goes just above (TREE_X, TREE_Y)
+            Props.spruce(b, TREE_X, TREE_Y, TREE_H, snow = winter)
+            val cx = TREE_X + (TREE_H * .62).roundToInt() / 2
+            b.p(cx, TREE_Y - 2, rgb(0xffe060)); b.r(cx - 1, TREE_Y - 1, 3, 1, rgb(0xffe060)); b.p(cx, TREE_Y, rgb(0xd8a030))
         }
         if (e.has(Look.FAIR)) for (k in 0 until 3) {
             val x = 70 + k * 12
@@ -647,9 +654,12 @@ class MapScene(private val e: Env, private val open: Int, private val round: Map
             }
         }
         if (e.has(Look.NEWYEAR)) for (k in 0 until 10) {
-            val x = 112 + (hash(k, 1) * 14).toInt()
-            val y = 506 + (hash(k, 2) * 18).toInt()
-            if ((t + k) % 4 != 0) b.p(x, y, intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[k % 3])
+            // lights on the club's tree, inside its cone: a row down the tree, a place across the row
+            val w = (TREE_H * .62).roundToInt()
+            val v = 4 + (hash(k, 2) * (TREE_H - 7)).toInt()
+            val half = (v.toDouble() / (TREE_H - 1) * w / 2 * .8).toInt()
+            val x = TREE_X + w / 2 + (-half + (hash(k, 1) * (2 * half + 1)).toInt())
+            if ((t + k) % 4 != 0) b.p(x, TREE_Y + v, intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[k % 3])
         }
         if (e.has(Look.KUPALA)) for (i in 0 until 6) Props.smoke(b, 70, 390, t + i * 3, 3, 10, if (i % 2 == 0) rgb(0xffb040) else rgb(0xff6020), .8f, 0.0)
         // the round: dots ahead, the postman and the dog
@@ -723,3 +733,11 @@ class MapScene(private val e: Env, private val open: Int, private val round: Map
         }
     }
 }
+
+/**
+ * The club's New Year tree on the map: where its top is, and how tall it stands. It stands in the open ground left of
+ * the club (the club's drawing spans x 118..162), its foot on the club's ground line (y 555).
+ */
+private const val TREE_X = 101
+private const val TREE_H = 22
+private const val TREE_Y = 555 - TREE_H

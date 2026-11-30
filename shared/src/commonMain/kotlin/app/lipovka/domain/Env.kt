@@ -46,6 +46,12 @@ data class Env(
 ) {
     val look: Look get() = looks.firstOrNull() ?: Look.NONE
     fun has(l: Look) = l in looks
+
+    /**
+     * The holiday season, from the first of December (Ded Moroz's advent) to the Old New Year: the post office, the
+     * room and some houses are dressed up. By the calendar, not the village's month: New Year is New Year everywhere.
+     */
+    val festive: Boolean get() = date.monthValue == 12 || (date.monthValue == 1 && date.dayOfMonth <= 14)
     val hour get() = minute / 60
 
     companion object {

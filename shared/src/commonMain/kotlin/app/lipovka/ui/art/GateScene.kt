@@ -523,7 +523,7 @@ class GateScene(private val e: Env, private val house: House, private val who: R
             b.vol(x + gw - 7, y + gh - 5, 5, 5, { _, _ -> true }, { _, _ -> .5 }, R.brick)
             for (k in 0 until 6) b.p(x + gw - 7 + (hash(k, y) * 5).toInt(), y + gh - 9 + (hash(y, k) * 4).toInt(), if (k % 2 == 0) rgb(0x3a5a32) else rgb(0xe8d8f0))
         }
-        if (e.has(Look.NEWYEAR)) for (k in 0 until gw / 4) b.p(x + 2 + k * 4, y + 2 + (k % 2), intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[k % 3])
+        if (e.festive || e.has(Look.NEWYEAR)) for (k in 0 until gw / 4) b.p(x + 2 + k * 4, y + 2 + (k % 2), intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[k % 3])
     }
 
     private fun townHouse(b: Buf) {
@@ -567,9 +567,6 @@ class GateScene(private val e: Env, private val house: House, private val who: R
         Props.fence(b, 0, 64, 136, 30, winter)
         Props.fence(b, 102, 170, 136, 30, winter)
         for (i in 0 until 4) for (y in 138 + i until 164 - i) for (k in 0 until 3) b.p(65 + i * 3 + k, y, rp(R.woodG, .5 - k * .12, 65 + i * 3, y))
-        if (!winter) for ((x, y, r) in listOf(Triple(6, 128, R.glass), Triple(24, 128, R.glass), Triple(114, 128, R.glass), Triple(138, 129, R.brick))) {
-            b.vol(x, y, 8, 9, { u, v -> !(v < 2 && (u < 2 || u > 5)) }, { u, _ -> .5 - u * .06 + if (u == 2) .35 else 0.0 }, r, R.INK)
-        }
     }
 
     private fun street(b: Buf) {
@@ -615,7 +612,7 @@ class GateScene(private val e: Env, private val house: House, private val who: R
         if ("garden" in ps && !winter) for (k in 0 until 6) { val x = 112 + k * 8; b.disc(x, 170, 3, rgb(0x5c7e50)); b.disc(x, 169, 2, rgb(0x8ab478)) }
         if ("tractor" in ps) { shadow(b, 118, 158, 174); b.vol(120, 150, 34, 14, { _, _ -> true }, { u, _ -> .6 - u * .01 }, R.blue, R.INK); b.ball(126, 166, 5, R.iron, R.INK); b.ball(148, 164, 7, R.iron, R.INK); b.r(140, 138, 10, 12, rgb(0x2c3c64)); b.r(141, 139, 8, 6, rgb(0x8aa0b0)) }
         if ("columns" in ps || "town" in ps) Unit
-        if (e.has(Look.NEWYEAR) && !town) for (x in face.x until face.x + face.w step 6) b.p(x, face.top + 2 + (x / 6) % 2, intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[(x / 6) % 3])
+        if ((e.festive || e.has(Look.NEWYEAR)) && !town) for (x in face.x until face.x + face.w step 6) b.p(x, face.top + 2 + (x / 6) % 2, intArrayOf(rgb(0xff5050), rgb(0xffe060), rgb(0x60a0ff))[(x / 6) % 3])
     }
 
     /** A shadow on the grass under something standing there. */

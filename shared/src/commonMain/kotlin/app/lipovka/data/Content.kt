@@ -112,10 +112,15 @@ class Content(
     val fillers: List<Filler>,
     val events: List<Event>,
     val calendar: List<CalNote> = emptyList(),
+    /**
+     * Ded Moroz's December letters to the postman, one for each day ([Beat.on] = "12-DD"), every year. They read like
+     * beats (src `arc:advent:<n>`) but are no story: [Game] lays each on the desk on its day, see [Game.advent].
+     */
+    val advent: List<Beat> = emptyList(),
 ) {
     val byId = residents.associateBy { it.id }
     val arcs: Map<String, List<Beat>> = beats.groupBy { it.arc }.mapValues { (_, b) -> b.sortedBy { it.n } }
-    private val beatByKey = beats.associateBy { it.key }
+    private val beatByKey = (beats + advent).associateBy { it.key }
     fun beat(key: String) = beatByKey[key]
     fun beat(arc: String, n: Int) = arcs[arc]?.getOrNull(n - 1)
     fun resident(id: String) = byId[id]
@@ -155,6 +160,7 @@ class Content(
                 fillers = opt("fillers.tsv"),
                 events = opt("events.tsv"),
                 calendar = opt("calendar.tsv"),
+                advent = opt("advent.tsv"),
             )
         }
 
@@ -162,6 +168,13 @@ class Content(
             tsv.lineSequence().drop(1).filter { it.isNotBlank() }.map { it.split('\t') }.toList()
 
         private fun months(s: String) = s.split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
+
+        private fun beat(f: List<String>) = Beat(
+            arc = f[0], n = f[1].toInt(), gap = f[2].toIntOrNull() ?: 0, months = months(f[3]), on = f[4],
+            needs = f[5].split(',').map { it.trim() }.filter { it.isNotEmpty() }, kind = Kind.of(f[6]), to = f[7],
+            from = Tx(f[8], f[9]), brief = Tx(f[10], f[11]), news = Tx(f[12], f[13]),
+            reply = f[14], gift = f[15], stamp = f[16], sets = f[17],
+        )
 
         fun parse(
             residents: String,
@@ -172,18 +185,13 @@ class Content(
             fillers: String,
             events: String,
             calendar: String = "",
+            advent: String = "",
         ): Content = Content(
             residents = rows(residents).map { f ->
                 Resident(f[0], f[1], f[2].toInt(), f[3], f[4].split(','), f[5], Tx(f[6], f[7]), Tx(f[8], f[9]))
             },
-            beats = arcs.flatMap { rows(it) }.filter { it.size >= 18 }.map { f ->
-                Beat(
-                    arc = f[0], n = f[1].toInt(), gap = f[2].toIntOrNull() ?: 0, months = months(f[3]), on = f[4],
-                    needs = f[5].split(',').map { it.trim() }.filter { it.isNotEmpty() }, kind = Kind.of(f[6]), to = f[7],
-                    from = Tx(f[8], f[9]), brief = Tx(f[10], f[11]), news = Tx(f[12], f[13]),
-                    reply = f[14], gift = f[15], stamp = f[16], sets = f[17],
-                )
-            },
+            beats = arcs.flatMap { rows(it) }.filter { it.size >= 18 }.map(::beat),
+            advent = rows(advent).filter { it.size >= 18 }.map(::beat),
             items = items.flatMap { rows(it) }.filter { it.size >= 5 }.map { f -> Item(f[0], f[1], f[2], Tx(f[3], f[4])) }.associateBy { it.key },
             stamps = stamps.flatMap { rows(it) }.filter { it.size >= 7 }.map { f ->
                 Stamp(f[0], f[1], f[2], f[3].toIntOrNull() ?: 1, Tx(f[4], f[5]), f[6])

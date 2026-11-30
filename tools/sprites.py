@@ -30,7 +30,7 @@ OUT = ROOT / "app/src/main/resources/sprites"
 # Fine pixels per art pixel for each group. The gate scene is 4 times finer than its art pixels and the map 3:
 # the houses there keep all their detail, while people are drawn a little chunkier, each of their pixels 2×2
 # of the scene's.
-FINE = {"people": 2, "gate": 4, "map": 3, "items": 3, "icons": 3, "stamps": 3}
+FINE = {"people": 2, "gate": 4, "map": 3, "items": 3, "icons": 3, "stamps": 3, "deco": 3}
 # How tall things stand, in art pixels: an adult resident (the others keep their size against the adults on
 # their sheet), a gift at most (wide ones at most ITEM_W across), a building on the map (the middling one on
 # its sheet), and the box a house at the gate fits in.
@@ -58,7 +58,8 @@ def background(a):
 
 def cyan(a):
     r, g, b = (a[..., i].astype(int) for i in range(3))
-    return (g - r > 60) & (b - r > 60) & (abs(g - b) < 60) & (g > 120)
+    # the panes are drawn pure cyan; light-blue frames and carving (r about 90) must not count as glass
+    return (g - r > 120) & (b - r > 120) & (abs(g - b) < 60) & (g > 150)
 
 
 def shrink(rgb, keep, box, w, h, glassy):
@@ -137,6 +138,28 @@ def blobs(sheet, names, cols, rows):
     return im, out
 
 
+def unframe(im, box):
+    """A stamp drawn with its own paper border and perforation: the box of the picture inside it."""
+    x0, y0, x1, y1 = box
+    a = im[y0:y1, x0:x1].astype(int)
+    paper = (a.min(-1) > 190) & (a.max(-1) - a.min(-1) < 60)
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    # the magenta between the teeth, also where it blends into their dark outline
+    bg = (g < 40) & (r > 60) & (bl > 60) & (abs(r - bl) < 70)
+    edge = paper | bg | (a.max(-1) < 90)  # paper, magenta, and the dark lines of the border
+    # the outer ring is all of these only when the border was drawn
+    ring = np.concatenate([edge[:4].ravel(), edge[-4:].ravel()])
+    if ring.mean() < .9 or paper[:paper.shape[0] // 8].mean() < .2:
+        return box
+    h, w = edge.shape
+    t, b, l, r = 0, h, 0, w
+    while t < h // 4 and edge[t, l:r].mean() > .5: t += 1
+    while b > h * 3 // 4 and edge[b - 1, l:r].mean() > .5: b -= 1
+    while l < w // 4 and edge[t:b, l].mean() > .5: l += 1
+    while r > w * 3 // 4 and edge[t:b, r - 1].mean() > .5: r -= 1
+    return (x0 + l, y0 + t, x0 + r, y0 + b)
+
+
 def cut(sheet, names, cols, rows):
     im, found = blobs(sheet, names, cols, rows)
     tall = {n: box[3] - box[1] for n, (_, box) in found.items()}
@@ -146,7 +169,7 @@ def cut(sheet, names, cols, rows):
     for name, (keep, box) in found.items():
         group = name.split("/")[0]
         bw, bh = box[2] - box[0], box[3] - box[1]
-        pair = art_height(name.removesuffix("_w")) if name.endswith("_w") else None
+        pair = art_height(name.removesuffix("_w")) if name.endswith("_w") else art_height(name.removesuffix("_ny")) if name.endswith("_ny") else None
         if pair:
             lh = pair  # the winter drawing stands as tall as the summer one
         elif name.startswith("people/dog"):
@@ -159,6 +182,8 @@ def cut(sheet, names, cols, rows):
             lh = 30
         elif group == "icons":
             lh = ICON if name.startswith("icons/tab") else SHARE_ICON if name.startswith(("icons/share", "icons/settings")) else STAT_ICON if name.startswith("icons/stat") else MARKER
+        elif group == "deco":
+            lh = 18 if name.endswith("_top") else 14
         elif group == "items":
             lh = ITEM if bh >= bw else min(ITEM, bh * ITEM_W / bw)
         else:
@@ -169,6 +194,10 @@ def cut(sheet, names, cols, rows):
         if group == "stamps":
             # a stamp's picture fills its window exactly: 28×30 art pixels
             w, h = 28 * fine, 30 * fine
+            if name.startswith("stamps/adv_"):
+                box = unframe(im, box)  # the advent's second sheet came with paper borders drawn on
+            keep = keep.copy()
+            keep[box[1]:box[3], box[0]:box[2]] = True
         col, on, pane = shrink(im, keep, box, w, h, group in ("map", "gate"))
         pal, ix = palette(col, on & ~pane, COLOURS)
         glass = []
